@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block page_title %}By Year{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h2>By Year</h2>
+  <span class="section-count">{{ years|length }} year{{ 's' if years|length != 1 }}</span>
+</div>
+
+{% if years %}
+<div class="tile-grid">
+  {% for year, count in years %}
+  <a class="tile" href="/books/by-year/{{ year }}">
+    <span class="tile-letter">{{ year }}</span>
+    <span class="tile-sub">{{ count }} book{{ 's' if count != 1 }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty"><p>No dated books found.</p></div>
+{% endif %}
+{% endblock %}

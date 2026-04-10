@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New Collection – {{ feed_title }}{% endblock %}
+{% block page_title %}New Collection{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h1>New Collection</h1>
+  <form method="post">
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required autofocus placeholder="e.g. Summer Reading">
+    </div>
+    <div class="form-group">
+      <label for="description">Description <span style="color:var(--text-dim);font-size:.78rem">(optional)</span></label>
+      <textarea id="description" name="description" placeholder="What's this collection about?"></textarea>
+    </div>
+    <div class="form-check" style="margin-top:.5rem">
+      <input type="checkbox" id="is_public" name="is_public" value="1">
+      <label for="is_public">Make public (other users can browse but not edit)</label>
+    </div>
+    <button type="submit" class="btn-primary" style="margin-top:1.2rem">Create Collection</button>
+  </form>
+  <div class="form-footer"><a href="/collections/">← My Collections</a></div>
+</div>
+{% endblock %}

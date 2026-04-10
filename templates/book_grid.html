@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h2>{{ page_heading }}</h2>
+  <span class="section-count">{{ total_books }} book{{ 's' if total_books != 1 }}</span>
+</div>
+
+{% if books %}
+<div class="book-grid">
+  {% for book in books %}
+  <a class="book-card" href="/book/{{ book.id }}">
+    <div class="book-cover">
+      {% if book.cover_path %}
+        <img src="/opds/cover/{{ book.id }}" alt="" loading="lazy">
+      {% else %}
+        <span class="no-cover">📚</span>
+      {% endif %}
+    </div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title or book.filename }}</div>
+      <div class="book-author">{{ book.author or "Unknown" }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" id="pagination">
+  {% if page > 1 %}
+    <a href="?page={{ page - 1 }}#pagination" class="page-btn">← Prev</a>
+  {% endif %}
+  <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+    <a href="?page={{ page + 1 }}#pagination" class="page-btn">Next →</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  <p>No books found.</p>
+</div>
+{% endif %}
+{% endblock %}

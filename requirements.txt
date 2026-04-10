@@ -1,0 +1,8 @@
+flask>=3.0
+flask-login>=0.6
+lxml>=5.0
+Pillow>=10.0
+SQLAlchemy>=2.0
+Werkzeug>=3.0
+gunicorn>=21.0
+ebooklib>=0.18

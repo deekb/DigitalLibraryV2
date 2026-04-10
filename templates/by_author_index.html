@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block page_title %}By Author{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h2>By Author</h2>
+  <span class="section-count">{{ total_authors }} author{{ 's' if total_authors != 1 }}</span>
+</div>
+
+<div class="tile-grid">
+  {% for letter, count in letters %}
+  <a class="tile" href="/books/by-author/{{ letter }}">
+    <span class="tile-letter">{{ letter }}</span>
+    <span class="tile-sub">Authors</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

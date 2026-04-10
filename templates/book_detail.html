@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title or book.filename }}{% endblock %}
+{% block page_title %}{{ book.title or book.filename }}{% endblock %}
+
+{% block content %}
+<div class="detail-card">
+
+  <div class="detail-hero">
+    {% if book.cover_path %}
+      <img src="/opds/cover/{{ book.id }}" alt="Cover of {{ book.title }}">
+    {% else %}
+      <div class="no-cover-lg">📚</div>
+    {% endif %}
+  </div>
+
+  <div class="detail-body">
+    <div class="detail-title">{{ book.title or book.filename }}</div>
+    <div class="detail-author">by {{ book.author or "Unknown Author" }}</div>
+
+    <table class="meta-table">
+      {% if book.publisher %}
+      <tr><td>Publisher</td><td>{{ book.publisher }}</td></tr>
+      {% endif %}
+      {% if book.publication_date %}
+      <tr><td>Published</td><td>{{ book.publication_date }}</td></tr>
+      {% endif %}
+      {% if book.language %}
+      <tr><td>Language</td><td>{{ book.language }}</td></tr>
+      {% endif %}
+      {% if book.file_size %}
+      <tr><td>File size</td><td>{{ "%.2f"|format(book.file_size / 1024 / 1024) }} MB</td></tr>
+      {% endif %}
+      <tr><td>Filename</td><td style="font-family:monospace;font-size:.8rem">{{ book.filename }}</td></tr>
+      <tr><td>Added</td><td>{{ book.added_on.strftime('%Y-%m-%d') if book.added_on else '—' }}</td></tr>
+    </table>
+
+    {% if book.description %}
+    <p class="desc-text">{{ book.description | safe }}</p>
+    {% endif %}
+
+    <a class="btn-download" href="/opds/download/{{ book.id }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      Download EPUB
+    </a>
+
+    {# ── Collections ── #}
+    <div class="collection-section">
+      <h3>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:.3rem"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path></svg>
+        Collections
+      </h3>
+      <div class="collection-actions">
+        {% if user_collections %}
+          {% for col in user_collections %}
+            {% if col.id in in_collections %}
+              {# Already in — show Remove button #}
+              <form method="post" action="/collections/{{ col.id }}/remove/{{ book.id }}">
+                <button type="submit" class="btn-col btn-col-remove" title="Remove from {{ col.name }}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  {{ col.name }}
+                </button>
+              </form>
+            {% else %}
+              {# Not in — show Add button #}
+              <form method="post" action="/collections/{{ col.id }}/add/{{ book.id }}">
+                <button type="submit" class="btn-col btn-col-add" title="Add to {{ col.name }}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  {{ col.name }}
+                </button>
+              </form>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <a href="/collections/create" class="btn-col btn-col-new">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          New collection
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

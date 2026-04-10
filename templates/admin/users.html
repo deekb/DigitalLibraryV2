@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}User Management – {{ feed_title }}{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h2>Users</h2>
+  <span class="section-count">{{ users|length }}</span>
+  <a href="/admin/users/create" class="btn-secondary" style="margin-left:auto">+ New User</a>
+</div>
+
+<div style="overflow-x:auto">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Role</th>
+        <th>Joined</th>
+        <th>Last login</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td style="font-weight:600;color:var(--text-bright)">{{ user.username }}</td>
+        <td style="color:var(--text-dim)">{{ user.email }}</td>
+        <td>
+          {% if user.is_active %}
+            <span class="badge badge-active">Active</span>
+          {% else %}
+            <span class="badge badge-off">Disabled</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if user.is_admin %}
+            <span class="badge badge-admin">Admin</span>
+          {% else %}
+            <span class="badge badge-off">User</span>
+          {% endif %}
+        </td>
+        <td style="color:var(--text-dim);font-size:.8rem">{{ user.created_on.strftime('%Y-%m-%d') if user.created_on }}</td>
+        <td style="color:var(--text-dim);font-size:.8rem">{{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else '—' }}</td>
+        <td>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            {% if user.id != current_user.id %}
+              <form method="post" action="/admin/users/{{ user.id }}/toggle-admin" style="display:inline">
+                <button type="submit" class="btn-secondary" style="padding:.3rem .7rem;font-size:.75rem">
+                  {{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}
+                </button>
+              </form>
+              <form method="post" action="/admin/users/{{ user.id }}/toggle-active" style="display:inline">
+                <button type="submit" class="btn-secondary" style="padding:.3rem .7rem;font-size:.75rem">
+                  {{ 'Disable' if user.is_active else 'Enable' }}
+                </button>
+              </form>
+              <a href="/admin/users/{{ user.id }}/reset-password" class="btn-secondary" style="padding:.3rem .7rem;font-size:.75rem">Reset PW</a>
+              <form method="post" action="/admin/users/{{ user.id }}/delete" style="display:inline"
+                    onsubmit="return confirm('Delete user {{ user.username }}? This also deletes all their collections.')">
+                <button type="submit" class="btn-danger">Delete</button>
+              </form>
+            {% else %}
+              <span style="color:var(--text-dim);font-size:.78rem">(you)</span>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

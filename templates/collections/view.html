@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ col.name }} – {{ feed_title }}{% endblock %}
+{% block page_title %}{{ col.name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h2>{{ col.name }}</h2>
+  <span class="section-count">{{ col.book_count }} book{{ 's' if col.book_count != 1 }}</span>
+  {% if col.is_public %}
+    <span class="badge badge-active" style="margin-left:.25rem">Public</span>
+  {% endif %}
+  {% if col.owner_id == current_user.id or current_user.is_admin %}
+  <div style="margin-left:auto;display:flex;gap:.5rem">
+    <a href="/collections/{{ col.id }}/edit" class="btn-secondary" style="padding:.35rem .8rem;font-size:.82rem">Edit</a>
+    <form method="post" action="/collections/{{ col.id }}/delete"
+          onsubmit="return confirm('Delete collection {{ col.name }}?')">
+      <button type="submit" class="btn-danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if col.description %}
+<p style="color:var(--text-dim);font-size:.9rem;margin-bottom:1.25rem">{{ col.description }}</p>
+{% endif %}
+
+{% if col.books %}
+<div class="book-grid">
+  {% for book in col.books %}
+  <a class="book-card" href="/book/{{ book.id }}">
+    <div class="book-cover">
+      {% if book.cover_path %}
+        <img src="/opds/cover/{{ book.id }}" alt="" loading="lazy">
+      {% else %}
+        <span class="no-cover">📚</span>
+      {% endif %}
+    </div>
+    <div class="book-info">
+      <div class="book-title">{{ book.title or book.filename }}</div>
+      <div class="book-author">{{ book.author or "Unknown" }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if col.owner_id == current_user.id %}
+<div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+  <p style="color:var(--text-dim);font-size:.85rem">
+    To remove a book, open its detail page and use the collection controls there.
+  </p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  <p>This collection is empty.</p>
+  <p style="margin-top:.5rem">Browse the library and add books from their detail pages.</p>
+  <a href="/books" class="btn-secondary" style="display:inline-flex;margin-top:1rem">Browse Books</a>
+</div>
+{% endif %}
+{% endblock %}
